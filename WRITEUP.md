@@ -1,25 +1,27 @@
-# Talent Market Scout Agent — Architecture & Design Write-Up
+# Talent Market Scout Agent — Design Write-Up
 
-## 1. Architecture: Graph, State, and Hybrid Grounding
-The agent is built as an explicit **LangGraph `StateGraph`** backed by a single typed `ScoutState` (`TypedDict`) that separates concerns into five stages: request intake, HITL clarification, search & broadening loop, parallel batch extraction, and structured brief synthesis.
+## Architecture
 
-A deliberate design choice is **hybrid LLM + deterministic Python computation**. LLMs excel at fuzzy semantic tasks—detecting ambiguity, generating search title variants, judging posting relevance, and canonicalizing skill variants (`"Postgres"` / `"PostgreSQL"` → `"PostgreSQL"`). However, asking an LLM to compute medians or count skills across 100+ job descriptions leads to silent arithmetic drift. Instead:
-- **`Send` parallel batching** fans out postings in chunks of 35 to `analyse_batch`, keeping prompts small even above 200 postings and merging results via an `operator.add` state reducer.
-- **`merge_and_compute`** runs purely in Python: it filters to relevant postings, normalizes hourly/daily/monthly pay to annual figures, excludes API-predicted salaries (`salary_is_predicted=True`) from employer disclosure rates, computes exact min/p25/median/p75/max percentiles, and counts each skill **strictly once per posting**.
-- **`write_brief`** uses Gemini’s native `json_schema` structured output (`with_structured_output(MarketBrief)`) with retries and a fallback model, constrained to cite exact numbers from `computed_metrics`.
+I built the agent as a LangGraph `StateGraph` rather than putting the whole task in one prompt. The graph makes the main decisions visible: whether to ask for clarification, when to broaden a search, and when to move on to the brief.
 
-## 2. Human-in-the-Loop (HITL) & Long-Term Memory
-- **Step 2 Clarifying Pause**: `assess_clarity` routes via a conditional edge (`route_after_assess`). When role specialty or geographic scope is ambiguous (e.g., *"Engineer, Texas"*), `clarify_with_user` calls `interrupt({"type": "clarification", "questions": ...})` backed by `MemorySaver`. Both the CLI and ReactJS + FastAPI web UI resume execution on the same `thread_id` via `Command(resume=...)`. Clear requests (e.g., *"Data Analyst, Bangalore"*) bypass the pause entirely.
-- **Optional Plan Review Pause**: Passing `approve_plan_pause=True` enables a second `interrupt()` in `review_plan` so a CSM can edit title variants or date windows before calling the jobs API.
-- **Long-Term Memory (`InMemoryStore`)**: `intake_request` and `write_brief` read/persist user preferences (`currency`, `work_mode`) across separate threads under `("users", user_id)`.
+The typed `ScoutState` carries the request and user preferences, clarification questions and answers, the search plan, fetched and deduplicated postings, retry count and API warnings, batch results, computed metrics, and final brief. The graph is split into nodes for intake, clarity assessment, clarification, search planning, fetching, broadening, analysis, metric calculation, and brief writing.
 
-## 3. Failure Modes (What Can Go Wrong & Why)
-1. **Truncated Descriptions**: Adzuna’s search endpoint returns ~500-character description snippets rather than full JDs. Niche technical skills listed at the bottom of a posting can be under-counted.
-2. **Ambiguous Salary Units**: Some employers post monthly or hourly numbers without writing `"per hour"` or `"/month"` in the snippet. Magnitude heuristics (e.g., treating `< 120,000 INR` as monthly) reduce error but can misclassify unusual part-time or commission roles.
-3. **Adzuna Country & Rate Limits**: Unsupported countries default to `us`, and heavy broadening retries can hit `429` rate limits (mitigated with exponential backoff and capped at 2 retries / 5 tool calls per round).
-4. **Vague User Answers**: If a user answers `"not sure"` during the pause, the agent avoids re-looping by applying explicit fallback assumptions logged in `RunNotes`.
+I use the LLM for tasks that need judgment, such as assessing ambiguity, proposing search terms, and extracting relevant skills. The Adzuna search is exposed as a LangChain `@tool` and bound to the model. For arithmetic, I use Python: it deduplicates results, normalizes usable salaries to annual figures, calculates percentiles, and counts each skill at most once per posting. Postings are sent to parallel analysis batches of 35. The final brief uses Pydantic models and is rendered as JSON and Markdown.
 
-## 4. What I Would Build Next
-1. **Full-JD Enrichment & Cross-API Aggregation**: Fetch full job descriptions (where API terms permit) and combine Adzuna with a second public source (e.g., Remotive / USAJobs) for better international and remote coverage.
-2. **Persistent Checkpointer & Store**: Swap `MemorySaver`/`InMemoryStore` for `SqliteSaver`/`PostgresSaver` so paused threads survive server restarts.
-3. **Live FX Normalization & Evaluation Harness**: Add daily FX conversion for multi-currency briefs and an automated LangSmith evaluation suite scoring factual alignment between `ComputedMetrics` and `MarketBrief`.
+## Human-in-the-loop
+
+If the role or location is unclear—for example, “Engineer, Texas”—the graph routes to a node that calls LangGraph `interrupt()` with up to three questions. `MemorySaver` checkpoints the run, so the CLI or web UI can resume the same thread with `Command(resume=...)` and the user’s answers. Clear requests skip this pause. If an answer is vague, the agent records an assumption rather than repeatedly asking the same question.
+
+There is also an optional second pause where a user can review or edit the search plan before the jobs API is called. An `InMemoryStore` remembers currency and work-mode preferences between runs while the process is alive. It is not durable storage: a service restart clears it, along with paused runs.
+
+## Failure modes and limitations
+
+The results are only as complete as the source data. Adzuna coverage varies by country, and its short descriptions can omit skills that appear later in a full job ad. The LLM can also misclassify relevance or miss a skill, especially for niche roles.
+
+Salary figures need particular care. Some listings do not state whether pay is hourly, monthly, or annual, so the agent uses text cues and currency-specific heuristics. Those assumptions can be wrong. Sparse salary disclosure makes percentiles unstable; mixed currencies are not converted with live exchange rates. The brief flags these limitations, but it should not be treated as a definitive compensation survey.
+
+The search broadens at most twice when volume is low. Adzuna timeouts, rate limits, and other API errors are reported as run warnings, but retries cannot guarantee that enough relevant jobs will be available. In-memory checkpointing also means an interrupted run cannot be relied on to survive a service restart.
+
+## What I would build next
+
+First, I would add persistent checkpointing and storage so runs and preferences survive deployments. I would then add another permitted jobs source and a tested currency-conversion step. Finally, I would build an evaluation set for relevance, skill extraction, salary normalization, and whether every claim in the brief matches the computed metrics.

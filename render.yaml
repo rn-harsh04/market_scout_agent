@@ -1,16 +1,12 @@
 services:
   - type: web
     name: talent-market-scout
-    runtime: python
+    runtime: docker
     plan: free
-    buildCommand: pip install -e . && cd frontend && npm install && npm run build
-    startCommand: uvicorn market_scout.api:app --host 0.0.0.0 --port $PORT
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
     healthCheckPath: /api/health
     envVars:
-      - key: PYTHON_VERSION
-        value: 3.12.8
-      - key: NODE_VERSION
-        value: 22.14.0
       - key: GOOGLE_API_KEY
         sync: false
       - key: GOOGLE_GENAI_USE_VERTEXAI

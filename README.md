@@ -79,14 +79,22 @@ market-scout --role "Backend Python Engineer" --location "London" --review-plan 
 ### Web UI (Plain React.js + FastAPI)
 The repository includes a plain ReactJS frontend (`frontend/`) served by FastAPI (`src/market_scout/api.py`).
 
-#### Option A: Single-Server Mode (mirrors Render production)
+#### Option A: Single-Server Mode
 ```bash
 cd frontend && npm install && npm run build && cd ..
 market-scout-api
 ```
 Then open `http://localhost:8000`.
 
-#### Option B: Local Dev Mode (Hot Reload)
+#### Option B: Run with Docker
+Build and run the same multi-stage image used by Render:
+```bash
+docker build -t talent-market-scout .
+docker run --rm --env-file .env -e PORT=8000 -p 8000:8000 talent-market-scout
+```
+Then open `http://localhost:8000`. The `.dockerignore` excludes local environment files and the assessment PDF from the build context; credentials are supplied at container runtime, not baked into the image.
+
+#### Option C: Local Dev Mode (Hot Reload)
 Terminal 1 (FastAPI backend on port 8000):
 ```bash
 source .venv/bin/activate
@@ -100,12 +108,11 @@ npm run dev
 ```
 Then open `http://localhost:5173`.
 
-### Deploy on Render (Single Web Service)
-A `render.yaml` Blueprint is included at the repo root:
-- **Build Command:** `pip install -e . && cd frontend && npm install && npm run build`
-- **Start Command:** `uvicorn market_scout.api:app --host 0.0.0.0 --port $PORT`
+### Deploy on Render with Docker (Single Web Service)
+A `render.yaml` Blueprint and multi-stage `Dockerfile` are included at the repo root. Render builds the Vite frontend with Node, installs the Python application, and serves both from one container.
+- **Dockerfile:** `Dockerfile` (Python 3.12.8 + Node 22.14)
 - **Health Check Path:** `/api/health`
-- **Environment Variables:** `GOOGLE_API_KEY`, `ADZUNA_APP_ID`, `ADZUNA_APP_KEY` (and optional `GOOGLE_GENAI_USE_VERTEXAI=false`)
+- **Environment Variables:** Set `GOOGLE_API_KEY`, `ADZUNA_APP_ID`, and `ADZUNA_APP_KEY` in the Render dashboard. Do not add credentials to the Dockerfile or repository.
 
 ### Tests
 ```bash

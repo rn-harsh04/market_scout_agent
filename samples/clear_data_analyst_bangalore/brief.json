@@ -1,0 +1,57 @@
+{
+  "role_title": "Data Analyst",
+  "location": "Bangalore",
+  "summary": "The talent market for Data Analysts in Bangalore shows steady activity with 24 relevant postings analyzed over the last 30 days, led by employers such as Smiths Detection and Eurofins GSC IT DC. However, low salary transparency and specialized skill concentration pose slight challenges for talent acquisition.",
+  "insights": [
+    {
+      "category": "Demand & Volume",
+      "finding": "Market demand is steady with 24 total deduped postings analyzed in the last 30 days, including 9 postings added in the recent 7 days.",
+      "confidence": "Medium",
+      "posting_count": 24,
+      "confidence_rationale": "Sample size of 24 provides a moderate view of active hiring volume in Bangalore."
+    },
+    {
+      "category": "Compensation",
+      "finding": "Salary disclosure is extremely low at 8.33 percent (only 2 out of 24 postings disclosing pay), resulting in low pay confidence despite a wide observed salary range.",
+      "confidence": "Low",
+      "posting_count": 2,
+      "confidence_rationale": "Only 2 postings contain disclosed compensation data, making market rate benchmarks directional only."
+    },
+    {
+      "category": "Skills",
+      "finding": "Data Analysis is the dominant required skill, appearing in 17 out of 24 postings (70.8 percent share), followed by Business Intelligence and SQL.",
+      "confidence": "Medium",
+      "posting_count": 17,
+      "confidence_rationale": "Skill extraction covers the majority of the analyzed active job descriptions."
+    }
+  ],
+  "recommendations": {
+    "suggested_job_title": "Data Analyst",
+    "salary_band": "Disclosed data is limited (only 2 postings), but observed figures range widely; benchmark internally or offer competitive market rates due to low transparency.",
+    "top_skills_to_lead": [
+      "Data Analysis",
+      "Business Intelligence",
+      "SQL",
+      "Data Analytics",
+      "Power BI",
+      "Financial Analysis",
+      "Artificial Intelligence"
+    ],
+    "ad_copy_tip": "Highlight core technical requirements like SQL and Business Intelligence clearly in the job description to attract qualified Bangalore-based analysts."
+  },
+  "hiring_outlook": {
+    "rating": "Competitive",
+    "reason": "Active hiring volume across multiple multinational employers combined with low salary transparency makes attracting top talent competitive."
+  },
+  "run_notes": {
+    "questions_asked": [],
+    "user_answers": [],
+    "postings_fetched_deduped": 24,
+    "postings_analysed_relevant": 24,
+    "broadening_retries_used": 0,
+    "assumptions": [],
+    "data_limitations": [
+      "Low salary disclosure rate of 8.33 percent limits compensation benchmarking accuracy."
+    ]
+  }
+}

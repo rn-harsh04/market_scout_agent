@@ -1,0 +1,68 @@
+{
+  "role_title": "Backend / Full-Stack Software Engineer",
+  "location": "Austin, Texas",
+  "summary": "The talent market for Backend and Full-Stack Software Engineers in Texas shows solid hiring momentum with 25 active postings over the past 30 days. However, low salary transparency and heavy demand for specialized AI and infrastructure skills create a competitive recruitment landscape.",
+  "insights": [
+    {
+      "category": "Demand & Volume",
+      "finding": "There are 25 total relevant postings in the market over the past 30 days, with 15 postings added in just the last 7 days indicating robust hiring velocity.",
+      "confidence": "Medium",
+      "posting_count": 25,
+      "confidence_rationale": "Moderate sample size of 25 postings provides a clear directional view of regional activity."
+    },
+    {
+      "category": "Compensation",
+      "finding": "Only 3 postings disclose direct salaries, yielding a low 12% disclosure rate. The observed median salary is $188,000, though this is based on a limited sample.",
+      "confidence": "Low",
+      "posting_count": 3,
+      "confidence_rationale": "Limited disclosed salary data restricts statistical reliability and warrants caution."
+    },
+    {
+      "category": "Skills",
+      "finding": "Search AI and general AI capabilities lead market requirements, appearing in 4 and 3 postings respectively, closely followed by Cloud Native and C++ expertise.",
+      "confidence": "Medium",
+      "posting_count": 4,
+      "confidence_rationale": "Skill extraction covers the active dataset well, though total counts remain modest."
+    }
+  ],
+  "recommendations": {
+    "suggested_job_title": "Senior Backend / Full-Stack Software Engineer",
+    "salary_band": "$161,500 - $209,000 (Based on limited disclosure sample)",
+    "top_skills_to_lead": [
+      "Search AI",
+      "AI",
+      "Cloud Native",
+      "C++",
+      "Machine Learning",
+      "Software Architecture",
+      "Cloud Infrastructure",
+      "Python"
+    ],
+    "ad_copy_tip": "Highlight modern cloud-native architecture and AI integration opportunities to attract top regional talent given the low salary transparency across competing listings."
+  },
+  "hiring_outlook": {
+    "rating": "Competitive",
+    "reason": "Low salary transparency combined with specialized technical demands makes attracting top-tier engineering talent challenging."
+  },
+  "run_notes": {
+    "questions_asked": [
+      "What specific engineering specialty are you looking for (e.g., Software, Mechanical, Civil)?",
+      "Which city or metropolitan area in Texas should we target?",
+      "What level of seniority and work mode (remote, hybrid, on-site) do you prefer?"
+    ],
+    "user_answers": [
+      "Software Engineer (Backend / Full-Stack)",
+      "Austin, Texas",
+      "Not specified"
+    ],
+    "postings_fetched_deduped": 25,
+    "postings_analysed_relevant": 25,
+    "broadening_retries_used": 0,
+    "assumptions": [
+      "Clarified scope via user input: Software Engineer (Backend / Full-Stack); Austin, Texas"
+    ],
+    "data_limitations": [
+      "Low salary disclosure rate of 12% limits robust pay benchmarking."
+    ]
+  }
+}
